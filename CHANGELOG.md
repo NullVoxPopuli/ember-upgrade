@@ -1,5 +1,27 @@
 # Changelog
 
+## Release (2026-11-28)
+
+* ember-upgrade 0.3.0 (minor)
+
+#### :rocket: Enhancement
+* `ember-upgrade`
+  * [#63](https://github.com/NullVoxPopuli/ember-upgrade/pull/63) Add medium and ember-learn app trials, and the stages that they need ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#61](https://github.com/NullVoxPopuli/ember-upgrade/pull/61) Add stages for WarpDrive 5.9.1 and ember serve --proxy scripts ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :bug: Bug Fix
+* `ember-upgrade`
+  * [#59](https://github.com/NullVoxPopuli/ember-upgrade/pull/59) Keep mirage off in development when the app proxies its API ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### :house: Internal
+* `ember-upgrade`
+  * [#65](https://github.com/NullVoxPopuli/ember-upgrade/pull/65) Print the seconds for each stage in a trial ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#64](https://github.com/NullVoxPopuli/ember-upgrade/pull/64) Move cli-guides out of wip ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+  * [#62](https://github.com/NullVoxPopuli/ember-upgrade/pull/62) Pin ember-styleguide to the green head of its PR 551 ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-11-25)
 
 * ember-upgrade 0.2.0 (minor)
