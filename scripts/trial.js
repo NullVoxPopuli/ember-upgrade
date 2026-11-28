@@ -100,6 +100,7 @@ try {
    */
   let logFile = join(root, "ember-upgrade.log");
   let fd = openSync(logFile, "w");
+  let started = Math.floor(Date.now() / 1000);
 
   try {
     spawnSync(process.execPath, args, { cwd: project, env, stdio: ["ignore", fd, fd] });
@@ -111,12 +112,26 @@ try {
 
   process.stdout.write(output);
 
-  let log = sh(checkout, "git", ["log", "--format=%s", `${app.sha}..HEAD`], { capture: true });
-  let completed = log.stdout
-    .split("\n")
-    .filter((line) => line.startsWith("ember-upgrade: "))
-    .map((line) => line.slice("ember-upgrade: ".length))
-    .reverse();
+  let log = sh(checkout, "git", ["log", "--format=%ct %s", `${app.sha}..HEAD`], { capture: true });
+  /** @type {string[]} */
+  let completed = [];
+  let previous = started;
+
+  console.log(`\n== ${app.name}: seconds for each stage\n`);
+
+  for (let line of log.stdout.split("\n").reverse()) {
+    let space = line.indexOf(" ");
+    let subject = line.slice(space + 1);
+
+    if (!subject.startsWith("ember-upgrade: ")) continue;
+
+    let time = Number(line.slice(0, space));
+    let stage = subject.slice("ember-upgrade: ".length);
+
+    completed.push(stage);
+    console.log(`${String(time - previous).padStart(6)}  ${stage}`);
+    previous = time;
+  }
 
   if (completed.join(",") !== app.completed.join(",")) {
     failures.push(
