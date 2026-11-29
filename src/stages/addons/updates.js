@@ -4,20 +4,14 @@ import { parseProgram } from "#ast.js";
 import { addVitePlugin, removeBuildOptions, viteConfig } from "#config-files.js";
 import { Edits } from "#edits.js";
 import { installedAddonTree, resolvePackage } from "#installed.js";
-import {
-  addOverride,
-  allowBuild,
-  overrideRange,
-  pnpmMajor,
-  removeOverride,
-} from "#manager-settings.js";
+import { addOverride, overrideRange, removeOverride } from "#manager-settings.js";
 import {
   dependencyNames,
   editPackageJson,
   removeDependency,
   setDependency,
 } from "#package-json.js";
-import { install, packageManager, published, runUpstream } from "#process.js";
+import { install, published, runUpstream } from "#process.js";
 import { readProgress, recordProgress } from "#progress.js";
 import { dropPatches } from "#stages/patched-packages/index.js";
 import { atLeast, minorOf } from "#version.js";
@@ -194,9 +188,12 @@ export const deprecationWorkflow = {
 };
 
 const STYLEGUIDE_PR = "https://github.com/ember-learn/ember-styleguide/pull/551";
-const STYLEGUIDE_SHA = "eb7f1b2dca5dca0f9351fae29243c52d7857c490";
+/**
+ * The packed package of the PR branch, from its dist branch. It has no scripts,
+ * so no package manager runs a prepare step for it.
+ */
+const STYLEGUIDE_SHA = "a3989b8acc12edbc28e2fdff27cd3fa99090461b";
 const STYLEGUIDE_REF = `github:NullVoxPopuli-ai-agent/ember-styleguide#${STYLEGUIDE_SHA}`;
-const STYLEGUIDE_TARBALL = `https://codeload.github.com/NullVoxPopuli-ai-agent/ember-styleguide/tar.gz/${STYLEGUIDE_SHA}`;
 
 /** @type {Stage} */
 export const emberStyleguide = {
@@ -228,15 +225,6 @@ export const emberStyleguide = {
 
     if (project.dependency("@embroider/vite")) importStyleguideCss(project);
 
-    if (packageManager(project) === "pnpm") {
-      allowBuild(project, "ember-styleguide");
-
-      /**
-       * pnpm 11 allows the build of a git-hosted package by the URL of its tarball.
-       */
-      if (pnpmMajor(project) >= 11) allowBuild(project, `ember-styleguide@${STYLEGUIDE_TARBALL}`);
-    }
-
     recordProgress(project, {
       id: "ember-styleguide",
       status: "git-ref",
@@ -255,7 +243,7 @@ const GUIDEMAKER_PR = "https://github.com/ember-learn/guidemaker-ember-template/
  * The built package of the PR branch, from its dist branch, like the dist branch of the upstream repo.
  */
 const GUIDEMAKER_REF =
-  "github:NullVoxPopuli-ai-agent/guidemaker-ember-template#06e4c1025c06d0a5432ff57e3a4d45eb8d13d69c";
+  "github:NullVoxPopuli-ai-agent/guidemaker-ember-template#d295f7d442a05635fbe224346c6e86bceaee3e9c";
 
 /**
  * guidemaker-ember-template 4.3.0 is a v2 addon, but it depends on ember-concurrency 4, which imports `ember`,
@@ -292,15 +280,6 @@ export const guidemakerEmberTemplate = {
     editPackageJson(project, (pkg) =>
       setDependency(pkg, "guidemaker-ember-template", GUIDEMAKER_REF),
     );
-
-    /**
-     * The branch depends on ember-styleguide from git, which pnpm builds.
-     */
-    if (packageManager(project) === "pnpm") {
-      allowBuild(project, "ember-styleguide");
-
-      if (pnpmMajor(project) >= 11) allowBuild(project, `ember-styleguide@${STYLEGUIDE_TARBALL}`);
-    }
 
     recordProgress(project, {
       id: "guidemaker-ember-template",

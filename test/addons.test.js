@@ -324,7 +324,7 @@ test("deprecation-workflow v4 is imported first in app.js", async () => {
   );
 });
 
-test("ember-styleguide installs from git, and pnpm 10 may build it", async () => {
+test("ember-styleguide installs from its git dist branch, which pnpm does not build", async () => {
   let app = project({
     "package.json": `{ "name": "x", "packageManager": "pnpm@10.28.0", "devDependencies": { "ember-styleguide": "^11.3.1" } }`,
     "pnpm-lock.yaml": "",
@@ -336,13 +336,13 @@ test("ember-styleguide installs from git, and pnpm 10 may build it", async () =>
   expect(app.dependency("ember-styleguide")).toMatch(
     /^github:NullVoxPopuli-ai-agent\/ember-styleguide#/,
   );
-  expect(app.read("pnpm-workspace.yaml")).toBe("onlyBuiltDependencies:\n  - ember-styleguide\n");
+  expect(app.has("pnpm-workspace.yaml")).toBe(false);
   expect(readProgress(app)[0].links).toEqual([
     "https://github.com/ember-learn/ember-styleguide/pull/551",
   ]);
 });
 
-test("guidemaker-ember-template installs from the built branch of its upgrade PR, and pnpm may build its ember-styleguide", async () => {
+test("guidemaker-ember-template installs from the built branch of its upgrade PR", async () => {
   let app = project({
     "package.json": `{ "name": "x", "packageManager": "pnpm@10.28.0", "devDependencies": { "guidemaker-ember-template": "^4.2.0" } }`,
     "pnpm-lock.yaml": "",
@@ -352,9 +352,9 @@ test("guidemaker-ember-template installs from the built branch of its upgrade PR
 
   expect(guidemakerEmberTemplate.detect(app)).toBe(false);
   expect(app.dependency("guidemaker-ember-template")).toMatchInlineSnapshot(
-    `"github:NullVoxPopuli-ai-agent/guidemaker-ember-template#06e4c1025c06d0a5432ff57e3a4d45eb8d13d69c"`,
+    `"github:NullVoxPopuli-ai-agent/guidemaker-ember-template#d295f7d442a05635fbe224346c6e86bceaee3e9c"`,
   );
-  expect(app.read("pnpm-workspace.yaml")).toBe("onlyBuiltDependencies:\n  - ember-styleguide\n");
+  expect(app.has("pnpm-workspace.yaml")).toBe(false);
   expect(readProgress(app)[0].links).toEqual([
     "https://github.com/ember-learn/guidemaker-ember-template/pull/217",
   ]);
@@ -498,7 +498,7 @@ module.exports = function (defaults) {
   expect(readProgress(app).map((entry) => entry.id)).toEqual(["guidemaker"]);
 });
 
-test("pnpm 11 and later read allowBuilds from pnpm-workspace.yaml, by the tarball URL for a git-hosted package", async () => {
+test("the ember-styleguide dist branch has no build, so pnpm needs no allowBuilds entry", async () => {
   let app = project({
     "package.json": `{ "name": "x", "packageManager": "pnpm@12.21.0", "devDependencies": { "ember-styleguide": "^11.3.1" } }`,
     "pnpm-lock.yaml": "",
@@ -507,13 +507,10 @@ test("pnpm 11 and later read allowBuilds from pnpm-workspace.yaml, by the tarbal
 
   await emberStyleguide.run(app);
 
-  expect(app.read("pnpm-workspace.yaml")).toMatchInlineSnapshot(`
-    "allowBuilds:
-      esbuild: true
-      ember-styleguide: true
-      'ember-styleguide@https://codeload.github.com/NullVoxPopuli-ai-agent/ember-styleguide/tar.gz/eb7f1b2dca5dca0f9351fae29243c52d7857c490': true
-    "
-  `);
+  expect(app.dependency("ember-styleguide")).toBe(
+    "github:NullVoxPopuli-ai-agent/ember-styleguide#a3989b8acc12edbc28e2fdff27cd3fa99090461b",
+  );
+  expect(app.read("pnpm-workspace.yaml")).toBe("allowBuilds:\n  esbuild: true\n");
   expect(app.packageJson.pnpm).toBeUndefined();
 });
 
