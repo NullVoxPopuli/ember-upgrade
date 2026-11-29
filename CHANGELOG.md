@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-11-29)
+
+* ember-upgrade 0.3.1 (patch)
+
+#### :house: Internal
+* `ember-upgrade`
+  * [#66](https://github.com/NullVoxPopuli/ember-upgrade/pull/66) Install ember-styleguide and the guidemaker theme from their dist branches ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-11-28)
 
 * ember-upgrade 0.3.0 (minor)
